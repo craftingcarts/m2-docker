@@ -1,0 +1,11 @@
+# Environment variables
+.env
+
+# Magento source files (installed locally via setup-magento.sh)
+src/*
+!src/.gitkeep
+
+# OS & IDE
+.DS_Store
+.idea/
+.vscode/
