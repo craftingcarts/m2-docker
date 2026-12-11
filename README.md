@@ -32,16 +32,41 @@ The `./src` directory on your host is bind-mounted to `/var/www/html` inside the
    ```bash
    ./setup-magento.sh
    ```
-   To include Magento 2 sample data:
+   Optional flags:
+   - `--version=<ver>` — Install a specific Magento 2 version (e.g. `./setup-magento.sh --version=2.4.7-p3`)
+   - `--sample-data` — Deploy Magento 2 sample data after installation
+
+   Example with both:
    ```bash
-   ./setup-magento.sh --sample-data
+   ./setup-magento.sh --version=2.4.7-p3 --sample-data
    ```
-   > **Note:** Composer will prompt for your Magento Marketplace **Public Key** (username) and **Private Key** (password) when downloading `magento/project-community-edition` from `repo.magento.com`.
+   > **Note:** `.env` is required by `setup-magento.sh`. Composer will prompt for your Magento Marketplace **Public Key** (username) and **Private Key** (password) when downloading `magento/project-community-edition` from `repo.magento.com`.
 
 4. **Access the services:**
    - **Magento Storefront:** http://localhost:8080/
    - **Adminer:** http://localhost:8081/ (System: `MySQL`, Server: `db`, Username: `magento`, Password: `magento`, Database: `magento`)
    - **OpenSearch:** http://localhost:9200/
+
+## Using an Existing Codebase & Database
+
+1. **Existing code:** Place your Magento 2 files in `./src` (and run `docker compose exec web composer install` if `vendor/` is not present).
+2. **Import a database dump:**
+   - From a `.sql` file:
+     ```bash
+     docker compose exec -T db mysql -u magento -pmagento magento < dump.sql
+     ```
+   - From a `.sql.gz` file:
+     ```bash
+     gunzip -c dump.sql.gz | docker compose exec -T db mysql -u magento -pmagento magento
+     ```
+   - Or upload it via **Adminer** at `http://localhost:8081/`.
+3. **Update base URL & reindex:**
+   ```bash
+   docker compose exec web php bin/magento config:set web/unsecure/base_url http://localhost:8080/
+   docker compose exec web php bin/magento config:set web/secure/base_url http://localhost:8080/
+   docker compose exec web php bin/magento setup:upgrade
+   docker compose exec web php bin/magento cache:flush
+   ```
 
 ## Useful Commands
 
